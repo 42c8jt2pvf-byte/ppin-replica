@@ -109,6 +109,13 @@ def icon(name: str, color: str = "#e8e8ea", size: int = 24) -> QIcon:
             c2.setAlpha(alpha)
             p.setPen(QPen(c2, 2))
             p.drawLine(QPointF(7 + i * 3, 9), QPointF(7 + i * 3, s - 9))
+    elif name == "check":
+        path = QPainterPath(QPointF(5, s * 0.55))
+        path.lineTo(s * 0.42, s - 6)
+        path.lineTo(s - 5, 6)
+        p.drawPath(path)
+    elif name == "minimize":
+        p.drawLine(QPointF(6, s / 2), QPointF(s - 6, s / 2))
     else:
         p.drawRect(QRectF(5, 5, s - 10, s - 10))
     p.end()

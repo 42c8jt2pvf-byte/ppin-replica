@@ -218,13 +218,14 @@ class SettingsDialog(QDialog):
         self._texts: list[tuple[QWidget, str, str]] = []  # (控件, 词条键, 设置文本的方法名)
         self._probe: _ApiProbe | None = None
 
-        self.setMinimumWidth(520)
+        self.setFixedWidth(560)
         # PySide6 6.12 把 setAttribute(Qt.WindowStaysOnTopHint) 收紧了，窗口标志只能走 setWindowFlag
         self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
         self.setStyleSheet(stylesheet(cfg.skin))
 
         root = QVBoxLayout(self)
-        root.setSpacing(10)
+        root.setContentsMargins(14, 14, 14, 12)
+        root.setSpacing(12)
         root.addWidget(self._build_appearance())
         root.addWidget(self._build_hotkeys())
         root.addWidget(self._build_general())
@@ -236,6 +237,15 @@ class SettingsDialog(QDialog):
         root.addWidget(self.notice)
         root.addLayout(self._build_buttons())
         self._retranslate()
+
+        # 输入控件不拉满整行，避免设置页过宽、过长
+        for cls in (QLineEdit, QComboBox, QSpinBox):
+            for w in self.findChildren(cls):
+                w.setMaximumWidth(360)
+        for form in self.findChildren(QFormLayout):
+            form.setVerticalSpacing(9)
+            form.setHorizontalSpacing(16)
+        self.adjustSize()
 
     # ---- 构造各分组 ----
     def _bind(self, widget: QWidget, key: str, attr: str = "setText") -> None:

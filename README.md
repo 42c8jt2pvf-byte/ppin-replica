@@ -3,6 +3,14 @@
 Windows 截图 / 标注 / 贴图 / 取字 / 翻译 / 滚动截图 / 表格识别 / 公式识别 / 录屏 工具。
 交互按 PixPin 的操作习惯实现，代码与图标为本项目独立编写，不含任何第三方程序的代码或素材。
 
+## 界面
+
+| 标注编辑器 | 选区动作条 |
+| :---: | :---: |
+| ![editor](docs/screenshots/editor.png) | ![quickbar](docs/screenshots/quickbar.png) |
+
+![settings](docs/screenshots/settings.png)
+
 ## 功能
 
 | 能力 | 说明 | 模块 |

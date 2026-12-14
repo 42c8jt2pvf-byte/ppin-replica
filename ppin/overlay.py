@@ -1,12 +1,14 @@
 """全屏框选：冻结截图、拖动框选、放大镜、选区后的快捷动作条。"""
 from __future__ import annotations
 
-from PySide6.QtCore import QPoint, QRect, Qt, Signal
+from PySide6.QtCore import QPoint, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen
-from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
+from PySide6.QtWidgets import (QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QToolButton,
+                               QWidget)
 
-from . import icons
+from . import DEFAULT_SKIN, icons
 from .capture import Shot, grab_screen, virtual_rect
+from .theme import palette, quickbar_qss
 
 ACTIONS = [
     ("edit", "rect", "标注"),
@@ -23,21 +25,36 @@ class QuickBar(QWidget):
 
     def __init__(self, parent: QWidget, on_action) -> None:
         super().__init__(parent, Qt.FramelessWindowHint | Qt.Tool)
-        self.setAttribute(Qt.WA_StyledBackground, True)
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(4, 3, 4, 3)
-        lay.setSpacing(2)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setStyleSheet(quickbar_qss(DEFAULT_SKIN))
+        outer = QHBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        panel = QWidget(self)
+        panel.setObjectName("QuickBar")
+        panel.setAttribute(Qt.WA_StyledBackground, True)
+        shadow = QGraphicsDropShadowEffect(panel)
+        shadow.setBlurRadius(24)
+        shadow.setOffset(0, 6)
+        shadow.setColor(QColor(0, 0, 0, 120))
+        panel.setGraphicsEffect(shadow)
+        outer.addWidget(panel)
+        lay = QHBoxLayout(panel)
+        lay.setContentsMargins(6, 4, 6, 4)
+        lay.setSpacing(1)
         for key, icon_name, tip in ACTIONS:
-            btn = QToolButton(self)
-            btn.setIcon(icons.icon(icon_name, "#e8e8ea"))
+            btn = QToolButton(panel)
+            btn.setIcon(icons.icon(icon_name, palette(DEFAULT_SKIN)["fg"], 22))
+            btn.setIconSize(QSize(22, 22))
             btn.setToolTip(tip)
             btn.setAutoRaise(True)
+            btn.setFixedSize(34, 34)
             btn.clicked.connect(lambda _c=False, k=key: on_action(k))
             lay.addWidget(btn)
-        self.setStyleSheet(
-            "QuickBar{background:#202124;border:1px solid #3a3c42;border-radius:8px;}"
-            "QToolButton{background:transparent;border:none;border-radius:5px;padding:4px;}"
-            "QToolButton:hover{background:#f59e0b;}")
+            if key in ("edit", "pin", "translate"):
+                sep = QFrame(panel)
+                sep.setObjectName("QSep")
+                sep.setFixedSize(1, 20)
+                lay.addWidget(sep)
 
 
 class SelectionOverlay(QWidget):
