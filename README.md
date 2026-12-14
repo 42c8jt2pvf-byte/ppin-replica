@@ -5,11 +5,11 @@ Windows 截图 / 标注 / 贴图 / 取字 / 翻译 / 滚动截图 / 表格识别
 
 ## 界面
 
-| 标注编辑器 | 选区动作条 |
+| PixPin 深色 | 中性浅色 |
 | :---: | :---: |
-| ![editor](docs/screenshots/editor.png) | ![quickbar](docs/screenshots/quickbar.png) |
-
-![settings](docs/screenshots/settings.png)
+| ![editor dark](docs/screenshots/editor-dark.png) | ![editor light](docs/screenshots/editor-light.png) |
+| ![quickbar dark](docs/screenshots/quickbar-dark.png) | ![quickbar light](docs/screenshots/quickbar-light.png) |
+| ![settings dark](docs/screenshots/settings-dark.png) | ![settings light](docs/screenshots/settings-light.png) |
 
 ## 功能
 

@@ -13,6 +13,7 @@ from .capture import Shot
 from .config import Config
 from .formula import formula_auto
 from .i18n import tr
+from .icons import icon
 from .ocr import ocr_auto
 from .overlay import SelectionOverlay
 from .pin import PinWindow
@@ -24,7 +25,7 @@ from .result import ResultWindow
 from .scroll import capture_scrolled
 from .settings_ui import SettingsDialog
 from .table import table_auto
-from .theme import stylesheet
+from .theme import palette, stylesheet
 from .translate import translate_text
 
 try:  # 闭源版专有功能
@@ -110,33 +111,41 @@ class Controller(QObject):
 
     def _build_menu(self) -> QMenu:
         m = QMenu()
-        m.addAction(self.t("tray.capture", "截图"), self.capture).setShortcut(self.cfg.hotkey_capture)
-        m.addAction("滚动截图", self.capture_scroll)
+        fg = palette(self.cfg.skin)["fg"]
+
+        def act(name: str, text: str, slot, shortcut: str = "") -> QAction:
+            a = m.addAction(icon(name, fg, 16), text, slot)
+            if shortcut:
+                a.setShortcut(shortcut)
+            return a
+
+        act("capture", self.t("tray.capture", "截图"), self.capture, self.cfg.hotkey_capture)
+        act("scroll", "滚动截图", self.capture_scroll)
         m.addSeparator()
-        m.addAction(self.t("tray.pin", "贴图（剪贴板）"), self.pin_from_clipboard).setShortcut(self.cfg.hotkey_pin)
-        m.addAction("贴图栏", self.toggle_pinbar)
+        act("pin", self.t("tray.pin", "贴图（剪贴板）"), self.pin_from_clipboard, self.cfg.hotkey_pin)
+        act("layers", "贴图栏", self.toggle_pinbar)
         m.addSeparator()
-        m.addAction(self.t("tray.ocr", "取字"), self.capture_ocr).setShortcut(self.cfg.hotkey_ocr)
-        m.addAction("表格识别 → CSV", self.capture_table)
-        m.addAction("公式识别 → LaTeX", self.capture_formula)
-        eng = m.addMenu("OCR 引擎")
+        act("ocr", self.t("tray.ocr", "取字"), self.capture_ocr, self.cfg.hotkey_ocr)
+        act("table", "表格识别 → CSV", self.capture_table)
+        act("formula", "公式识别 → LaTeX", self.capture_formula)
+        eng = m.addMenu(icon("ocr", fg, 16), "OCR 引擎")
         grp = QActionGroup(eng)
         grp.setExclusive(True)
         for key, label in (("auto", "自动（先 Windows，失败走大模型）"),
                            ("windows", "Windows 自带 OCR"),
                            ("vlm", "大模型视觉")):
-            act = QAction(label, eng)
-            act.setCheckable(True)
-            act.setChecked((getattr(self.cfg, "ocr_engine", "auto") or "auto") == key)
-            act.triggered.connect(lambda _c=False, k=key: self._set_engine(k))
-            grp.addAction(act)
-            eng.addAction(act)
+            item = QAction(label, eng)
+            item.setCheckable(True)
+            item.setChecked((getattr(self.cfg, "ocr_engine", "auto") or "auto") == key)
+            item.triggered.connect(lambda _c=False, k=key: self._set_engine(k))
+            grp.addAction(item)
+            eng.addAction(item)
         m.addSeparator()
-        m.addAction(self.t("tray.record", "录屏"), self.start_record)
-        m.addAction(self.t("tray.record_stop", "停止录屏"), self.stop_record)
+        act("record", self.t("tray.record", "录屏"), self.start_record)
+        act("stop", self.t("tray.record_stop", "停止录屏"), self.stop_record)
         m.addSeparator()
-        m.addAction(self.t("tray.settings", "设置…"), self.open_settings)
-        m.addAction(self.t("tray.quit", "退出"), self.quit)
+        act("settings", self.t("tray.settings", "设置…"), self.open_settings)
+        act("quit", self.t("tray.quit", "退出"), self.quit)
         if _pro_menu is not None:
             _pro_menu(self, m)
         return m
@@ -168,7 +177,7 @@ class Controller(QObject):
     def _select(self, on_done, quick: bool = True) -> None:
         if self._overlay is not None:
             return
-        self._overlay = SelectionOverlay(quick=quick)
+        self._overlay = SelectionOverlay(quick=quick, skin=self.cfg.skin)
         self._overlay.done.connect(
             lambda rect, shot, action: (self._clear_overlay(), on_done(shot, rect, action)))
         self._overlay.cancelled.connect(self._clear_overlay)
@@ -204,7 +213,7 @@ class Controller(QObject):
             self.tray.showMessage(APP_NAME, f"已保存 {path}", QSystemTrayIcon.Information, 2500)
 
     def _open_editor(self, shot: Shot, rect) -> None:
-        ed = Editor(shot.crop(rect))
+        ed = Editor(shot.crop(rect), self.cfg.skin)
         ed.pin_requested.connect(self.pin_image)
         ed.ocr_requested.connect(self._run_ocr)
         ed.translate_requested.connect(self._run_translate)
@@ -225,7 +234,7 @@ class Controller(QObject):
         self._select(run, quick=False)
 
     def _show_editor(self, image: QImage) -> None:
-        ed = Editor(image)
+        ed = Editor(image, self.cfg.skin)
         ed.pin_requested.connect(self.pin_image)
         ed.ocr_requested.connect(self._run_ocr)
         ed.translate_requested.connect(self._run_translate)

@@ -23,10 +23,10 @@ ACTIONS = [
 class QuickBar(QWidget):
     """选区下方的小动作条。"""
 
-    def __init__(self, parent: QWidget, on_action) -> None:
+    def __init__(self, parent: QWidget, on_action, skin: str = DEFAULT_SKIN) -> None:
         super().__init__(parent, Qt.FramelessWindowHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
-        self.setStyleSheet(quickbar_qss(DEFAULT_SKIN))
+        self.setStyleSheet(quickbar_qss(skin))
         outer = QHBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         panel = QWidget(self)
@@ -43,7 +43,7 @@ class QuickBar(QWidget):
         lay.setSpacing(1)
         for key, icon_name, tip in ACTIONS:
             btn = QToolButton(panel)
-            btn.setIcon(icons.icon(icon_name, palette(DEFAULT_SKIN)["fg"], 22))
+            btn.setIcon(icons.icon(icon_name, palette(skin)["fg"], 22))
             btn.setIconSize(QSize(22, 22))
             btn.setToolTip(tip)
             btn.setAutoRaise(True)
@@ -68,12 +68,13 @@ class SelectionOverlay(QWidget):
 
     MIN_SIZE = 3
 
-    def __init__(self, quick: bool = True) -> None:
+    def __init__(self, quick: bool = True, skin: str = DEFAULT_SKIN) -> None:
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
         self.setAttribute(Qt.WA_DeleteOnClose, True)
         self.setMouseTracking(True)
         self.setCursor(Qt.CrossCursor)
         self._quick = quick
+        self._skin = skin
         self._shot: Shot = grab_screen()
         self.setGeometry(virtual_rect())
         self._sel = QRect()
@@ -236,7 +237,7 @@ class SelectionOverlay(QWidget):
         if self._sel.isNull():
             return
         self._hide_bar()
-        bar = QuickBar(self, self._finish)
+        bar = QuickBar(self, self._finish, self._skin)
         bar.adjustSize()
         size = bar.size()
         x = self._sel.left()

@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFileDialog, QFrame, 
                                QPushButton, QSizePolicy, QToolButton, QVBoxLayout, QWidget)
 
 from . import DEFAULT_SKIN, icons
-from .theme import palette
+from .theme import palette, stylesheet
 
 SHAPE_COLOR = QColor("#ff4d4f")
 MARKER_COLOR = QColor("#ffd166")
@@ -181,7 +181,7 @@ class Canvas(QGraphicsView):
         self.setCursor(Qt.CrossCursor)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.setBackgroundBrush(QColor(palette(DEFAULT_SKIN)["bg"]))
+        self.setBackgroundBrush(QColor(editor._c["bg"]))
 
     def mousePressEvent(self, ev) -> None:  # noqa: N802
         if ev.button() == Qt.LeftButton:
@@ -211,7 +211,7 @@ class Editor(QWidget):
              ("marker", "荧光笔"), ("text", "文字"), ("mosaic", "马赛克"),
              ("blur", "模糊"), ("number", "序号")]
 
-    def __init__(self, image: QImage) -> None:
+    def __init__(self, image: QImage, skin: str = DEFAULT_SKIN) -> None:
         super().__init__(None, Qt.FramelessWindowHint | Qt.Window)
         self.setWindowTitle("标注")
         self.setAttribute(Qt.WA_DeleteOnClose, True)
@@ -223,7 +223,8 @@ class Editor(QWidget):
         self._rubber_mode = "mosaic"
         self._counter = 0
         self._drag: QPoint | None = None
-        self._c = palette(DEFAULT_SKIN)
+        self._c = palette(skin)
+        self.setStyleSheet(stylesheet(skin))
 
         self.scene = QGraphicsScene(self)
         self.scene.setSceneRect(QRectF(0, 0, image.width(), image.height()))
@@ -279,8 +280,6 @@ class Editor(QWidget):
         bl.addWidget(self._build_toolbar(), 0, Qt.AlignHCenter)
         root.addWidget(body, 1)
 
-        self.setStyleSheet(f"QWidget#Root{{background:{self._c['bg']};}}")
-
     def _tool_btn(self, name: str, tip: str, checkable: bool = False) -> QToolButton:
         btn = QToolButton(self)
         btn.setIcon(icons.icon(name, self._c["fg"], 22))
@@ -314,6 +313,9 @@ class Editor(QWidget):
         undo.clicked.connect(self.undo_stack.undo)
         redo = self._tool_btn("redo", "重做 Ctrl+Y")
         redo.clicked.connect(self.undo_stack.redo)
+        self._undo_btn, self._redo_btn = undo, redo
+        self.undo_stack.canUndoChanged.connect(self._sync_history)
+        self.undo_stack.canRedoChanged.connect(self._sync_history)
         lay.addWidget(undo)
         lay.addWidget(redo)
 
@@ -350,7 +352,15 @@ class Editor(QWidget):
         done.setCursor(Qt.PointingHandCursor)
         done.clicked.connect(self.copy_to_clipboard)
         lay.addWidget(done)
+        self._sync_history()
         return bar
+
+    def _sync_history(self, *_a) -> None:
+        for btn, ok, name, tip in ((self._undo_btn, self.undo_stack.canUndo(), "undo", "撤销 Ctrl+Z"),
+                                   (self._redo_btn, self.undo_stack.canRedo(), "redo", "重做 Ctrl+Y")):
+            btn.setEnabled(ok)
+            btn.setIcon(icons.icon(name, self._c["fg"] if ok else self._c["border_strong"], 22))
+            btn.setToolTip(tip)
 
     def _sep(self) -> QFrame:
         line = QFrame(self)

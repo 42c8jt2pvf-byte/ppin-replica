@@ -116,6 +116,31 @@ def icon(name: str, color: str = "#e8e8ea", size: int = 24) -> QIcon:
         p.drawPath(path)
     elif name == "minimize":
         p.drawLine(QPointF(6, s / 2), QPointF(s - 6, s / 2))
+    elif name == "capture":
+        for sx, sy in ((6, 6), (s - 6, 6), (6, s - 6), (s - 6, s - 6)):
+            p.drawLine(QPointF(sx, sy), QPointF(sx + (6 if sx < s / 2 else -6), sy))
+            p.drawLine(QPointF(sx, sy), QPointF(sx, sy + (6 if sy < s / 2 else -6)))
+    elif name == "scroll":
+        p.drawLine(QPointF(s / 2, 5), QPointF(s / 2, s - 8))
+        p.drawLine(QPointF(s / 2, s - 8), QPointF(s / 2 - 5, s - 13))
+        p.drawLine(QPointF(s / 2, s - 8), QPointF(s / 2 + 5, s - 13))
+    elif name == "layers":
+        p.drawRect(6, 7, s - 12, 8)
+        p.drawRect(9, 13, s - 12, 8)
+    elif name == "table":
+        p.drawRect(5, 7, s - 10, s - 14)
+        p.drawLine(QPointF(5, s / 2), QPointF(s - 5, s / 2))
+        p.drawLine(QPointF(s / 2, 7), QPointF(s / 2, s - 7))
+    elif name == "formula":
+        p.drawLine(QPointF(8, 7), QPointF(6, 7))
+        p.drawLine(QPointF(6, 7), QPointF(11, s - 7))
+        p.drawLine(QPointF(8, s - 7), QPointF(6, s - 7))
+        p.drawText(QRectF(s * 0.5, s * 0.35, s * 0.5, s * 0.5), Qt.AlignCenter, "x")
+    elif name == "stop":
+        p.drawRoundedRect(QRectF(8, 8, s - 16, s - 16), 2, 2)
+    elif name == "quit":
+        p.drawArc(QRectF(7, 7, s - 14, s - 14), 60 * 16, 240 * 16)
+        p.drawLine(QPointF(s / 2, 5), QPointF(s / 2, s / 2))
     else:
         p.drawRect(QRectF(5, 5, s - 10, s - 10))
     p.end()
