@@ -113,8 +113,8 @@ table vlm / formula vlm: MOCK_TEXT
 
 ```
 Windows OCR 冷启动 410 ms / 热态 29 ms
-翻译（auto/glm-5.3-flash，HTTPS 网关）       2.5 s   "The filter element needs replacing." -> 滤芯需要更换。
-视觉 OCR（同模型，720x220 图）              22.9 s   "过滤器需要更换 FF-2048 / Replace the filter element"
+翻译（auto/glm-5.4，HTTPS 网关）            2.3–2.5 s   "The filter element needs replacing." -> 滤芯需要更换。
+视觉 OCR（auto/glm-5.4，900x240 图）        1.4 s   "过滤器需要更换 FF-2048 / Replace the filter element"
 ```
 
 网关证书绑定域名时，设置里 `api.insecure = true` 可跳过校验（仅限自有网关）。
