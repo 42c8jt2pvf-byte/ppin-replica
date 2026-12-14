@@ -17,7 +17,8 @@
   "api": {
     "base_url": "https://your-gateway/v1",
     "api_key": "",
-    "model": "your-model",
-    "timeout": 60
+    "model": "auto/deepseek-v4.1-flash",
+    "timeout": 60,
+    "vision_model": "auto/deepseek-v4.1-flash"
   }
 }

@@ -18,8 +18,8 @@ def app_dir(app: str) -> Path:
 class ApiConfig:
     base_url: str = "https://api.openai.com/v1"
     api_key: str = ""
-    model: str = "gpt-4o-mini"
-    vision_model: str = ""
+    model: str = "auto/deepseek-v4.1-flash"
+    vision_model: str = "auto/deepseek-v4.1-flash"
     insecure: bool = False      # 自签/IP 证书网关时设 true
     timeout: int = 60
 
