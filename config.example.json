@@ -1,0 +1,23 @@
+{
+  "app": "PPin Replica",
+  "skin": "pixpin",
+  "language": "zh",
+  "hotkey_capture": "ctrl+alt+a",
+  "hotkey_pin": "ctrl+alt+p",
+  "hotkey_ocr": "ctrl+alt+o",
+  "hotkey_through": "ctrl+alt+t",
+  "ocr_lang": "zh-Hans",
+  "save_dir": "",
+  "pin_opacity": 100,
+  "pin_shadow": true,
+  "auto_translate_ocr": false,
+  "translate_to": "zh",
+  "record_fps": 30,
+  "ffmpeg": "C:\\DDDD\\app\\MediaElch\\vendor\\ffmpeg.exe",
+  "api": {
+    "base_url": "https://your-gateway/v1",
+    "api_key": "",
+    "model": "your-model",
+    "timeout": 60
+  }
+}
