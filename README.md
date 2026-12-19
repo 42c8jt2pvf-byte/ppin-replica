@@ -75,7 +75,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## 许可
 
-GPL-3.0-or-later，见 `LICENSE`。代码与图标为本仓库原创实现；不含 PixPin 或其它第三方程序的代码与素材。
+Apache-2.0，见 `LICENSE`。代码与图标为本仓库原创实现；不含 PixPin 或其它第三方程序的代码与素材。
 
 ## OCR 与大模型
 
